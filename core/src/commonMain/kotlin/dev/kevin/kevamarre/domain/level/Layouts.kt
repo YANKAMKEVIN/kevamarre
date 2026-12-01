@@ -163,10 +163,14 @@ object Layouts {
         val n = points.size
         val group = IntArray(n) { i -> capstans.indexOfFirst { i in it.slots } }
         for (i in 0 until n) for (j in i + 1 until n) if (points[i].distanceTo(points[j]) < MIN_SPACING) return false
-        for (i in 0 until n) for (j in i + 1 until n) for (k in 0 until n) {
-            if (k == i || k == j) continue
-            if (group[k] >= 0 && (group[k] == group[i] || group[k] == group[j])) continue
-            if (Geometry.distanceToSegment(points[k], points[i], points[j]) < MIN_CLEARANCE) return false
+        for (i in 0 until n) {
+            for (j in i + 1 until n) {
+                for (k in 0 until n) {
+                    if (k == i || k == j) continue
+                    if (group[k] >= 0 && (group[k] == group[i] || group[k] == group[j])) continue
+                    if (Geometry.distanceToSegment(points[k], points[i], points[j]) < MIN_CLEARANCE) return false
+                }
+            }
         }
         return true
     }

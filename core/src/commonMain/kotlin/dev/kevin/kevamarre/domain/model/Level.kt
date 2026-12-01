@@ -16,7 +16,11 @@ data class RopeSpec(
 data class Capstan(
     val slots: List<Int>,
 ) {
-    fun center(bollards: List<Point>): Point = Point(slots.sumOf { bollards[it].x } / slots.size, slots.sumOf { bollards[it].y } / slots.size)
+    fun center(bollards: List<Point>): Point =
+        Point(
+            slots.sumOf { bollards[it].x } / slots.size,
+            slots.sumOf { bollards[it].y } / slots.size,
+        )
 }
 
 /**
@@ -56,9 +60,15 @@ data class Level(
     private fun buildCrossTable(): BooleanArray {
         val n = bollards.size
         val table = BooleanArray(n * n * n * n)
-        for (a in 0 until n) for (b in 0 until n) for (c in 0 until n) for (d in 0 until n) {
-            if (a == b || c == d || a == c || a == d || b == c || b == d) continue
-            table[((a * n + b) * n + c) * n + d] = Geometry.segmentsCross(bollards[a], bollards[b], bollards[c], bollards[d])
+        for (a in 0 until n) {
+            for (b in 0 until n) {
+                for (c in 0 until n) {
+                    for (d in 0 until n) {
+                        if (a == b || c == d || a == c || a == d || b == c || b == d) continue
+                        table[((a * n + b) * n + c) * n + d] = Geometry.segmentsCross(bollards[a], bollards[b], bollards[c], bollards[d])
+                    }
+                }
+            }
         }
         return table
     }

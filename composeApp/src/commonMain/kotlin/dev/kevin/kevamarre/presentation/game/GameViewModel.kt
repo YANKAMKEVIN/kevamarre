@@ -86,10 +86,18 @@ class GameViewModel(
 
     private fun load(): Session? = deps.resumePuzzle(source) ?: deps.startPuzzle(source)
 
-    private fun settingsNight() = deps.observeProgress().value.settings.night
+    private fun settingsNight() =
+        deps
+            .observeProgress()
+            .value.settings.night
 
     private fun isTutorial(): Boolean =
-        source == PuzzleSource.Campaign(1) && (deps.observeProgress().value.levels[1]?.stars ?: 0) == 0
+        source == PuzzleSource.Campaign(1) && (
+            deps
+                .observeProgress()
+                .value.levels[1]
+                ?.stars ?: 0
+        ) == 0
 
     private fun ruleCard(): RuleCard? =
         when ((source as? PuzzleSource.Campaign)?.number) {
@@ -155,7 +163,9 @@ class GameViewModel(
         if (move is Move.Turn) deps.feedback.turn() else deps.feedback.moor()
         val freed = result.freed
         if (freed.isEmpty()) return
-        val opensChain = before.level.chains.values.any { it in freed }
+        val opensChain =
+            before.level.chains.values
+                .any { it in freed }
         viewModelScope.launch {
             freed.forEachIndexed { i, _ ->
                 if (!fast) delay(if (i == 0) FREE_DELAY_MS else FREE_STAGGER_MS)
@@ -181,13 +191,13 @@ class GameViewModel(
             deps.feedback.victory()
             ui.update { it.copy(win = win, hint = null, selection = null, toast = null, isHintNudged = false) }
             if (fast) return@launch
-            delay(STARS_DELAY_MS)
+            delay(STEP_MS)
             repeat(summary.stars) {
                 deps.feedback.star(it)
-                delay(STAR_STAGGER_MS)
+                delay(STEP_MS)
             }
             if (summary.chest != null) {
-                delay(CHEST_DELAY_MS)
+                delay((CHEST_STEP - summary.stars) * STEP_MS)
                 deps.feedback.chest()
             }
         }
@@ -229,20 +239,19 @@ class GameViewModel(
         val board = session?.board ?: return
         if (ui.value.win != null) return
         val selection = ui.value.selection
-        when (val grab = BoardHit.atBollard(board, bollard)) {
-            is Grab.End -> {
+        val grab = BoardHit.atBollard(board, bollard)
+        when {
+            grab is Grab.End -> {
                 deps.feedback.grab()
                 val picked = Selection(grab.rope, grab.end)
                 ui.update { it.copy(selection = picked.takeIf { p -> p != selection }, toast = null) }
             }
-            is Grab.Free ->
-                if (selection != null) {
-                    play(Move.Shift(selection.rope, selection.end, bollard))
-                } else {
-                    deps.feedback.ui()
-                    ui.update { it.copy(toast = ToastUi(nextId++, ToastKind.SELECT_FIRST)) }
-                }
-            is Grab.Hub -> play(Move.Turn(grab.capstan, 1))
+            selection != null && Rules.canMoor(board, bollard) -> play(Move.Shift(selection.rope, selection.end, bollard))
+            grab is Grab.Hub -> play(Move.Turn(grab.capstan, 1))
+            grab is Grab.Free -> {
+                deps.feedback.ui()
+                ui.update { it.copy(toast = ToastUi(nextId++, ToastKind.SELECT_FIRST)) }
+            }
             else -> refuseGrab(grab)
         }
     }
@@ -297,7 +306,10 @@ class GameViewModel(
     }
 
     private fun next() {
-        val next = ui.value.win?.summary?.next
+        val next =
+            ui.value.win
+                ?.summary
+                ?.next
         if (next != null) deps.navigator.replace(Route.Game(PuzzleSource.Campaign(next))) else deps.navigator.home()
     }
 
@@ -342,12 +354,13 @@ class GameViewModel(
         const val RUST_FIRST = 21
         const val CAPSTAN_FIRST = 41
         const val CHAIN_FIRST = 61
-        private const val FREE_DELAY_MS = 180L
-        private const val FREE_STAGGER_MS = 140L
+        private const val FREE_DELAY_MS = 200L
+        private const val FREE_STAGGER_MS = 150L
         private const val WIN_DELAY_MS = 750L
-        private const val STARS_DELAY_MS = 650L
-        private const val STAR_STAGGER_MS = 260L
-        private const val CHEST_DELAY_MS = 500L
+
+        /** Cadence de la célébration : un élément toutes les 300 ms (l'écran de victoire suit la même). */
+        const val STEP_MS = 300L
+        private const val CHEST_STEP = 4
         private const val IDLE_MS = 12_000L
     }
 }

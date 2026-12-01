@@ -41,7 +41,9 @@ class ResumePuzzleUseCase(
     private val loadLevel: LoadLevelUseCase,
 ) {
     operator fun invoke(source: PuzzleSource): Session? {
-        val saved = repo.progress.value.current?.takeIf { it.source == source } ?: return null
+        val saved =
+            repo.progress.value.current
+                ?.takeIf { it.source == source } ?: return null
         val session = loadLevel(source)?.let { Session.replay(source, it, saved.moves) }
         if (session == null) repo.update { it.copy(current = null) }
         return session

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sur l'émulateur : 1) la version publiée (release, R8) démarre et reste en vie ;
-# 2) parcours instrumenté complet (debug, mode rapide). Captures dans natif/captures/.
+# 2) parcours instrumenté complet (debug, mode rapide). Captures dans captures/.
 set -euo pipefail
 PKG=dev.kevin.kevamarre
 OUT=captures
@@ -32,4 +32,4 @@ adb logcat -d > "$OUT/logcat.txt" || true
 if grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" "$OUT/instrumentation.txt" || ! grep -q "^OK (" "$OUT/instrumentation.txt"; then
   echo "::error::Le parcours instrumenté a échoué"; exit 1
 fi
-echo "Parcours Android natif réussi."
+echo "Parcours Android réussi."
