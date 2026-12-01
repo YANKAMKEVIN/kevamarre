@@ -76,18 +76,21 @@ object ProgressFormat : SaveFormat<Progress> {
     }
 
     private fun current(e: JsonElement?): SavedPuzzle? {
-        val o = e as? JsonObject ?: return null
-        val id = Lenient.integer(o["id"]) ?: return null
-        val source =
-            when (Lenient.string(o["kind"])) {
-                "c" -> PuzzleSource.Campaign(id.toInt()).takeIf { Levels.exists(it.number) }
-                "d" -> PuzzleSource.Daily(id).takeIf { id in 0..MAX_DAY }
-                else -> null
-            } ?: return null
-        val list = o["moves"] as? JsonArray ?: return null
-        if (list.size > MAX_MOVES) return null
+        val o = e as? JsonObject
+        val source = o?.let(::source)
+        val list = (o?.get("moves") as? JsonArray)?.takeIf { it.size <= MAX_MOVES }
+        if (source == null || list == null) return null
         val moves = list.map { move(it) ?: return null }
         return SavedPuzzle(source, moves)
+    }
+
+    private fun source(o: JsonObject): PuzzleSource? {
+        val id = Lenient.integer(o["id"]) ?: return null
+        return when (Lenient.string(o["kind"])) {
+            "c" -> PuzzleSource.Campaign(id.toInt()).takeIf { Levels.exists(it.number) }
+            "d" -> PuzzleSource.Daily(id).takeIf { id in 0..MAX_DAY }
+            else -> null
+        }
     }
 
     private fun move(e: JsonElement): Move? {

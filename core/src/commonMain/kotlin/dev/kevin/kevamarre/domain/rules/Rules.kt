@@ -99,7 +99,7 @@ object Rules {
             for (e in 0..1) if (!level.ropes[r].locked(e)) free.forEach { out += Move.Shift(r, e, it) }
         }
         level.capstans.forEachIndexed { i, c ->
-            if (c.slots.any { it in board.ends }) (1 until c.slots.size).forEach { out += Move.Turn(i, it) }
+            if (c.slots.any { it in board.ends }) for (steps in 1 until c.slots.size) out += Move.Turn(i, steps)
         }
         return out
     }

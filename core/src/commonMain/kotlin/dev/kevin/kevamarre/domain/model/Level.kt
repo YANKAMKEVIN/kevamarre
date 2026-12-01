@@ -60,17 +60,26 @@ data class Level(
     private fun buildCrossTable(): BooleanArray {
         val n = bollards.size
         val table = BooleanArray(n * n * n * n)
-        for (a in 0 until n) {
-            for (b in 0 until n) {
-                for (c in 0 until n) {
-                    for (d in 0 until n) {
-                        if (a == b || c == d || a == c || a == d || b == c || b == d) continue
-                        table[((a * n + b) * n + c) * n + d] = Geometry.segmentsCross(bollards[a], bollards[b], bollards[c], bollards[d])
-                    }
+        for (a in 0 until n) for (b in 0 until n) if (a != b) fillCrossRow(table, a, b)
+        return table
+    }
+
+    /** Remplit, pour le cordage tendu entre a et b, les croisements avec tous les autres couples de bittes. */
+    private fun fillCrossRow(
+        table: BooleanArray,
+        a: Int,
+        b: Int,
+    ) {
+        val n = bollards.size
+        for (c in 0 until n) {
+            for (d in 0 until n) {
+                val distinct = c != d && c != a && c != b && d != a && d != b
+                if (distinct) {
+                    table[((a * n + b) * n + c) * n + d] =
+                        Geometry.segmentsCross(bollards[a], bollards[b], bollards[c], bollards[d])
                 }
             }
         }
-        return table
     }
 
     companion object {

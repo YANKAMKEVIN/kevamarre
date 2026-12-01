@@ -1,3 +1,5 @@
+@file:Suppress("MaxLineLength")
+
 package dev.kevin.kevamarre.domain.level
 
 /**

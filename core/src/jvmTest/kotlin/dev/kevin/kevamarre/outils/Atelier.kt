@@ -147,7 +147,7 @@ class Atelier {
         }
         val body = lines.joinToString(",\n") { "            \"$it\"" }
         val text =
-            "package dev.kevin.kevamarre.domain.level\n\n" +
+            "@file:Suppress(\"MaxLineLength\")\n\npackage dev.kevin.kevamarre.domain.level\n\n" +
                 "/**\n * Les niveaux de la campagne, écrits par l'atelier (`core/src/jvmTest/.../outils/Atelier.kt`).\n" +
                 " * Ne pas modifier à la main : relancer l'atelier.\n */\n" +
                 "internal object LevelData {\n    val ALL: List<String> =\n        listOf(\n$body,\n        )\n}\n"
@@ -170,6 +170,7 @@ class Atelier {
     }
 
     /** Assez de nœuds, et l'idée du quai sert vraiment : sans elle, la solution serait autre. */
+    @Suppress("ReturnCount")
     private fun isGood(level: Level): Boolean {
         val start = Rules.start(level)
         if (Rules.crossingPairs(start).size < level.ropeCount) return false

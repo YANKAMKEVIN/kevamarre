@@ -73,7 +73,7 @@ fun AlbumScreenContent(
                 Modifier.weight(1f).widthIn(max = Dimens.contentMaxWidth).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
-                (0 until state.total).chunked(PER_ROW).forEach { row ->
+                List(state.total) { it }.chunked(PER_ROW).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                         row.forEach { FlagCard(it, owned = it < state.owned, Modifier.weight(1f)) }
                     }

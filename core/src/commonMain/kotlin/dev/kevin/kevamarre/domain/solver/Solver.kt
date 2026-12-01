@@ -30,38 +30,54 @@ object Solver {
     ): Solution? {
         val settled = Rules.settle(start).board
         if (settled.isSolved) return Solution(emptyList(), 0)
-        val best = HashMap<StateKey, Int>()
-        val buckets = ArrayList<ArrayDeque<Node>>()
-
-        fun push(n: Node) {
-            val f = n.g + heuristic(n.board)
-            while (buckets.size <= f) buckets += ArrayDeque<Node>()
-            buckets[f].addLast(n)
-        }
-        best[key(settled)] = 0
-        push(Node(settled, null, null, 0))
+        val search = Search()
+        search.reach(settled, null, null, 0)
         var visited = 0
-        var f = 0
-        while (f < buckets.size) {
-            val node = buckets[f].removeFirstOrNull()
-            if (node == null) {
-                f++
-                continue
-            }
-            if ((best[key(node.board)] ?: Int.MAX_VALUE) < node.g) continue
+        while (true) {
+            val node = search.next() ?: return null
             if (node.board.isSolved) return Solution(path(node), visited)
             if (++visited > budget) return null
             for (move in Rules.legalMoves(node.board)) {
                 val next = Rules.apply(node.board, move)?.board ?: continue
-                val k = key(next)
-                val g = node.g + 1
-                if ((best[k] ?: Int.MAX_VALUE) <= g) continue
-                best[k] = g
-                push(Node(next, node, move, g))
-                if (g + heuristic(next) < f) f = g + heuristic(next)
+                search.reach(next, node, move, node.g + 1)
             }
         }
-        return null
+    }
+
+    /** File de recherche : les états rangés par coût estimé (trajet fait + heuristique), les moins chers d'abord. */
+    private class Search {
+        private val best = HashMap<StateKey, Int>()
+        private val buckets = ArrayList<ArrayDeque<Node>>()
+        private var f = 0
+
+        /** Note l'état s'il est atteint pour la première fois ou par un chemin plus court. */
+        fun reach(
+            board: Board,
+            parent: Node?,
+            move: Move?,
+            g: Int,
+        ) {
+            val k = key(board)
+            if ((best[k] ?: Int.MAX_VALUE) <= g) return
+            best[k] = g
+            val cost = g + heuristic(board)
+            while (buckets.size <= cost) buckets += ArrayDeque<Node>()
+            buckets[cost].addLast(Node(board, parent, move, g))
+            if (cost < f) f = cost
+        }
+
+        /** Prochain état à explorer, ou null quand tout a été vu. */
+        fun next(): Node? {
+            while (f < buckets.size) {
+                val node = buckets[f].removeFirstOrNull()
+                if (node == null) {
+                    f++
+                } else if ((best[key(node.board)] ?: Int.MAX_VALUE) >= node.g) {
+                    return node
+                }
+            }
+            return null
+        }
     }
 
     private fun path(end: Node): List<Move> {

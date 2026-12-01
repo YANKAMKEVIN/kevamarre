@@ -111,43 +111,49 @@ fun BoardView(
             Modifier.fillMaxSize().boardGestures(host).drawBehind {
                 // Lire le compteur abonne ce calque aux redessins demandés par les gestes.
                 if (clock.redraws.intValue < 0) return@drawBehind
-                paintBoard(geo, scene, latestBoard, latestMarks, p, clock.time.longValue, clock.aim.intValue, !fast)
+                paintBoard(geo, scene, p, BoardLook(latestBoard, latestMarks, clock.time.longValue, clock.aim.intValue, !fast))
             },
         )
         BollardNodes(geo, board, onEvent)
     }
 }
 
+/** Ce qu'il faut dessiner à cet instant : l'état du jeu, les repères, l'heure et la bitte visée. */
+private class BoardLook(
+    val board: Board,
+    val marks: BoardMarks,
+    val time: Long,
+    val aim: Int,
+    val animated: Boolean,
+)
+
 private fun DrawScope.paintBoard(
     geo: BoardGeometry,
     scene: BoardScene,
-    board: Board,
-    marks: BoardMarks,
     p: Palette,
-    time: Long,
-    aim: Int,
-    animated: Boolean,
+    look: BoardLook,
 ) {
-    val frame = scene.frame(time)
+    val board = look.board
+    val frame = scene.frame(look.time)
     val shown = scene.board
     val u = geo.scale
-    val pulse = if (animated) triangle(time, PULSE_MS) else 0f
+    val pulse = if (look.animated) triangle(look.time, PULSE_MS) else 0f
     paintQuay(geo, shown, frame, p)
     val held = frame.ropes.any { it.held >= 0 }
-    if (held || marks.selection != null) {
+    if (held || look.marks.selection != null) {
         for (i in board.level.bollards.indices) {
-            if (Rules.canMoor(board, i)) paintTarget(geo.px(board.level.bollards[i]), u, p, aimed = i == aim, pulse = pulse)
+            if (Rules.canMoor(board, i)) paintTarget(geo.px(board.level.bollards[i]), u, p, aimed = i == look.aim, pulse = pulse)
         }
     }
     frame.ropes.forEach { paintRope(geo, it, p, grabbable = Rules.pinnedBy(shown, it.rope).isEmpty()) }
     paintChains(geo, shown, frame, p)
     frame.pops.forEach { paintPop(geo, it) }
-    marks.selection?.takeIf { !board.isFreed(it.rope) }?.let {
+    look.marks.selection?.takeIf { !board.isFreed(it.rope) }?.let {
         paintSelection(geo.px(board.level.bollards[board.end(it.rope, it.end)]), u, p, pulse)
     }
-    val hint = marks.hint
-    if (hint != null && !held && !scene.isBusy(time)) {
-        paintHint(geo, board, hint, p, if (animated) (time % HINT_MS) / HINT_MS.toFloat() else HINT_STILL)
+    val hint = look.marks.hint
+    if (hint != null && !held && !scene.isBusy(look.time)) {
+        paintHint(geo, board, hint, p, if (look.animated) (look.time % HINT_MS) / HINT_MS.toFloat() else HINT_STILL)
     }
 }
 
@@ -194,7 +200,9 @@ private fun SceneClock(
                 }
                 val busy = scene.isBusy(now)
                 val m = latestMarks
-                if (changed || busy || wasBusy || scene.isHeld || m.hint != null || m.selection != null) clock.time.longValue = now
+                val moving = changed || busy || wasBusy || scene.isHeld
+                val marked = m.hint != null || m.selection != null
+                if (moving || marked) clock.time.longValue = now
                 wasBusy = busy
             }
         }

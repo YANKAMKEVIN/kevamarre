@@ -217,7 +217,8 @@ class BoardScene(
     ): Frame {
         val before = p.before
         val level = before.level
-        val t = easeOut((elapsed.toDouble() / MOVE_MS).coerceIn(0.0, 1.0))
+        val progress = (elapsed.toDouble() / MOVE_MS).coerceIn(0.0, 1.0)
+        val t = easeOut(progress)
         val move = p.move
         val order = if (move is Move.Shift) before.stack - move.rope + move.rope else before.stack
         val sprites = ArrayList<RopeSprite>()
@@ -261,7 +262,7 @@ class BoardScene(
         }
         val turning = (move as? Move.Turn)?.capstan
         // Le plateau finit sa course sur un cran : il se dessine alors comme au repos.
-        return Frame(sprites, pops, capstanAngles = angles(turning, if (t >= 1.0) 0.0 else turnAngle))
+        return Frame(sprites, pops, capstanAngles = angles(turning, if (progress >= 1.0) 0.0 else turnAngle))
     }
 
     companion object {

@@ -26,7 +26,6 @@ kotlin {
 
 tasks.withType<JavaCompile>().configureEach { options.release.set(17) }
 
-
 kover {
     reports {
         filters { excludes { packages("dev.kevin.kevamarre.domain.model") } }

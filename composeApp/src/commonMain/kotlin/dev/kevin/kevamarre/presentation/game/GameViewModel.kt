@@ -32,7 +32,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Ce dont une partie a besoin (regroupé pour l'injection). */
+/** Ce dont une partie a besoin (regroupé pour l'injection : la liste est longue, mais c'est son rôle). */
+@Suppress("LongParameterList")
 class GameDeps(
     val observeProgress: ObserveProgressUseCase,
     val startPuzzle: StartPuzzleUseCase,
@@ -118,16 +119,23 @@ class GameViewModel(
             is GameEvent.BollardTapped -> tapBollard(event.bollard)
             is GameEvent.HubTapped -> play(Move.Turn(event.capstan, 1))
             GameEvent.UndoClicked -> undo()
-            GameEvent.RestartClicked -> restart()
+            GameEvent.RestartClicked, GameEvent.ReplayClicked -> restart()
             GameEvent.HintClicked -> hint()
             GameEvent.NightToggled -> deps.updateSettings { it.copy(night = !it.night) }
+            else -> onMenuEvent(event)
+        }
+    }
+
+    /** Pause et chemins de sortie de la partie. */
+    private fun onMenuEvent(event: GameEvent) {
+        when (event) {
             GameEvent.PauseClicked, GameEvent.BackPressed -> togglePause()
             GameEvent.ResumeClicked -> ui.update { it.copy(isPaused = false) }
             GameEvent.HomeClicked -> deps.navigator.home()
             GameEvent.LevelsClicked -> deps.navigator.home(Route.Levels)
             GameEvent.SettingsClicked -> deps.navigator.open(Route.Settings)
             GameEvent.NextClicked -> next()
-            GameEvent.ReplayClicked -> restart()
+            else -> Unit
         }
     }
 
