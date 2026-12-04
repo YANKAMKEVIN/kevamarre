@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Largue les amarres</string>
+    <string name="app_name">Méli-Mélo Marin</string>
 
     <!-- Accueil -->
-    <string name="home_title">Largue\nles amarres</string>
+    <string name="home_title">Méli-Mélo\nMarin</string>
     <string name="home_tagline">Démêle les cordages, libère le port</string>
     <string name="home_play">Niveau %1$d</string>
     <string name="home_in_progress">Partie en cours</string>

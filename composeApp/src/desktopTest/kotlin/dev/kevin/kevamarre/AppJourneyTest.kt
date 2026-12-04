@@ -3,6 +3,7 @@ package dev.kevin.kevamarre
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import dev.kevin.kevamarre.domain.level.Levels
 import dev.kevin.kevamarre.domain.model.LevelRecord
@@ -170,6 +171,16 @@ class AppJourneyTest {
             click("retour", then = "ecran-accueil")
 
             click("reglages", then = "ecran-reglages")
+            onNodeWithTag("musique").performSemanticsAction(SemanticsActions.SetProgress) { it(0.25f) }
+            waitFor {
+                repo()
+                    .progress.value.settings.music == 0.25
+            }
+            onNodeWithTag("effets").performClick()
+            waitFor {
+                repo()
+                    .progress.value.settings.sfx == 0.5
+            }
             click("mode-nuit")
             waitFor {
                 repo()

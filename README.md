@@ -1,4 +1,4 @@
-# kevamarre — « Largue les amarres ! » (nom provisoire)
+# kevamarre — « Méli-Mélo Marin »
 
 Casse-tête tactile : des cordages colorés sont emmêlés entre les bittes d'un quai. On tire un bout vers une
 bitte libre, on tourne un cabestan, et tout cordage qui ne croise plus rien se libère tout seul. Le quai vide,

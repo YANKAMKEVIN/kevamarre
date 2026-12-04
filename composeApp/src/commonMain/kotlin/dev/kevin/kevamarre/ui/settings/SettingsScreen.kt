@@ -1,5 +1,6 @@
 package dev.kevin.kevamarre.ui.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,8 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -39,6 +40,7 @@ import dev.kevin.kevamarre.resources.settings_title
 import dev.kevin.kevamarre.resources.settings_version
 import dev.kevin.kevamarre.ui.components.AppButton
 import dev.kevin.kevamarre.ui.components.ButtonStyle
+import dev.kevin.kevamarre.ui.components.KevSlider
 import dev.kevin.kevamarre.ui.components.LocalUiFeedback
 import dev.kevin.kevamarre.ui.components.PaperCard
 import dev.kevin.kevamarre.ui.components.ScreenHeader
@@ -90,7 +92,15 @@ fun SettingsScreenContent(
                 Modifier.widthIn(max = Dimens.contentMaxWidth).fillMaxWidth().testTag("effacer"),
                 if (state.isResetArmed) ButtonStyle.DANGER else ButtonStyle.SOFT,
             )
-            Text(stringResource(Res.string.settings_version, state.version), style = KevTheme.type.label.copy(color = KevTheme.colors.ink))
+            Text(
+                stringResource(Res.string.settings_version, state.version),
+                style = KevTheme.type.label.copy(color = KevTheme.colors.ink),
+                modifier =
+                    Modifier
+                        .clip(CircleShape)
+                        .background(KevTheme.colors.paper.copy(alpha = VERSION_ALPHA))
+                        .padding(horizontal = Spacing.m, vertical = Spacing.xs),
+            )
         }
     }
 }
@@ -102,15 +112,9 @@ private fun VolumeRow(
     tag: String,
     onChange: (Float) -> Unit,
 ) {
-    val p = KevTheme.colors
     Column {
         Text(label, style = KevTheme.type.body)
-        Slider(
-            value = value,
-            onValueChange = onChange,
-            colors = SliderDefaults.colors(thumbColor = p.ink, activeTrackColor = p.ink, inactiveTrackColor = p.paperEdge),
-            modifier = Modifier.fillMaxWidth().testTag(tag).semantics { contentDescription = label },
-        )
+        KevSlider(value, onChange, label, Modifier.testTag(tag))
     }
 }
 
@@ -148,3 +152,5 @@ private fun ToggleRow(
         )
     }
 }
+
+private const val VERSION_ALPHA = 0.85f

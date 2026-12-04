@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -45,6 +46,7 @@ import dev.kevin.kevamarre.resources.capstan_description
 import dev.kevin.kevamarre.ui.text.ropeName
 import dev.kevin.kevamarre.ui.theme.KevTheme
 import dev.kevin.kevamarre.ui.theme.Palette
+import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -192,22 +194,37 @@ private fun SceneClock(
     LaunchedEffect(Unit) {
         var wasBusy = false
         while (true) {
-            withInfiniteAnimationFrameMillis { now ->
-                val changed = takeFx(scene, clock, latestFx, latestBoard, now)
-                if (clock.releaseIn > 0 && --clock.releaseIn == 0) {
-                    scene.release()
-                    clock.redraw()
+            val idle =
+                withInfiniteAnimationFrameMillis { now ->
+                    val changed = takeFx(scene, clock, latestFx, latestBoard, now)
+                    if (clock.releaseIn > 0 && --clock.releaseIn == 0) {
+                        scene.release()
+                        clock.redraw()
+                    }
+                    val busy = scene.isBusy(now)
+                    val m = latestMarks
+                    val moving = changed || busy || wasBusy || scene.isHeld || clock.releaseIn > 0
+                    val marked = m.hint != null || m.selection != null
+                    if (moving || marked) clock.time.longValue = now
+                    wasBusy = busy
+                    !moving && !marked
                 }
-                val busy = scene.isBusy(now)
-                val m = latestMarks
-                val moving = changed || busy || wasBusy || scene.isHeld
-                val marked = m.hint != null || m.selection != null
-                if (moving || marked) clock.time.longValue = now
-                wasBusy = busy
+            // Quai immobile : plus aucune image n'est demandée jusqu'au prochain geste, effet ou repère.
+            if (idle) {
+                val calm = WakeKey(latestFx?.id, latestMarks, latestBoard, clock.redraws.intValue)
+                snapshotFlow { WakeKey(latestFx?.id, latestMarks, latestBoard, clock.redraws.intValue) }.first { it != calm }
             }
         }
     }
 }
+
+/** Ce qui réveille l'horloge du quai : un effet, un repère, un nouvel état ou un geste en cours. */
+private data class WakeKey(
+    val fx: Long?,
+    val marks: BoardMarks,
+    val board: Board,
+    val redraws: Int,
+)
 
 /** Passe à la scène l'effet du dernier geste, une seule fois. Vrai s'il y avait du nouveau. */
 private fun takeFx(

@@ -31,13 +31,10 @@ class DesignGridTest {
         assertTrue(center in MAIN_FROM..MAIN_TO, "$tag : centre à ${(center * PERCENT).toInt()} % de la hauteur")
     }
 
-    private fun ComposeUiTest.assertTouchable(
-        tags: List<String>,
-        min: Int = MIN_TOUCH,
-    ) {
+    private fun ComposeUiTest.assertTouchable(tags: List<String>) {
         for (tag in tags) {
             val size = onNodeWithTag(tag).fetchSemanticsNode().size
-            assertTrue(size.width >= min && size.height >= min, "$tag : ${size.width} x ${size.height} dp")
+            assertTrue(size.width >= MIN_TOUCH && size.height >= MIN_TOUCH, "$tag : ${size.width} x ${size.height} dp")
         }
     }
 
@@ -101,9 +98,7 @@ class DesignGridTest {
             assertTouchable(listOf("retour", "niveau-1", "niveau-2", "niveau-20"))
             click("retour", then = "ecran-accueil")
             click("reglages", then = "ecran-reglages")
-            assertTouchable(listOf("retour", "vibrations", "mode-nuit", "effacer"))
-            // Curseurs du système : 44 dp de haut, le minimum de la grille.
-            assertTouchable(listOf("musique", "effets"), min = SLIDER_TOUCH)
+            assertTouchable(listOf("retour", "musique", "effets", "vibrations", "mode-nuit", "effacer"))
         }
     }
 
@@ -113,7 +108,6 @@ class DesignGridTest {
         const val MAIN_FROM = 0.72f
         const val MAIN_TO = 0.79f
         const val MIN_TOUCH = 48
-        const val SLIDER_TOUCH = 44
         const val PERCENT = 100
     }
 }
