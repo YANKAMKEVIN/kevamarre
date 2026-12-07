@@ -1,10 +1,11 @@
 package dev.kevin.kevamarre.ui.game
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import dev.kevin.kevamarre.presentation.game.GameEvent
 import dev.kevin.kevamarre.resources.Res
 import dev.kevin.kevamarre.resources.pause_home
@@ -14,6 +15,7 @@ import dev.kevin.kevamarre.resources.pause_resume
 import dev.kevin.kevamarre.resources.pause_settings
 import dev.kevin.kevamarre.resources.pause_title
 import dev.kevin.kevamarre.ui.components.AppButton
+import dev.kevin.kevamarre.ui.components.BuoyLettering
 import dev.kevin.kevamarre.ui.components.ButtonStyle
 import dev.kevin.kevamarre.ui.components.KevIcons
 import dev.kevin.kevamarre.ui.components.Modal
@@ -24,7 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PauseSheet(onEvent: (GameEvent) -> Unit) {
     Modal({ onEvent(GameEvent.ResumeClicked) }, Modifier.testTag("pause-fenetre")) {
-        Text(stringResource(Res.string.pause_title), style = KevTheme.type.title)
+        BuoyLettering(stringResource(Res.string.pause_title), KevTheme.type.title, Modifier.semantics { heading() })
         AppButton(
             stringResource(Res.string.pause_resume),
             { onEvent(GameEvent.ResumeClicked) },

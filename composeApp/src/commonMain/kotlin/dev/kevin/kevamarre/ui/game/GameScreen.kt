@@ -65,9 +65,15 @@ fun GameScreenContent(
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Spacing.m, vertical = Spacing.s),
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
-            GameHeader(state, onEvent)
-            RopeTracker(state)
-            state.ruleCard?.let { RuleBanner(it) }
+            // Le bandeau d'explication se pose sur l'en-tête, jamais sur le quai où il cacherait un cordage.
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    GameHeader(state, onEvent)
+                    RopeTracker(state)
+                    state.ruleCard?.let { RuleBanner(it) }
+                }
+                GameToast(state.toast)
+            }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val board = state.board
                 if (board == null) {
@@ -82,7 +88,6 @@ fun GameScreenContent(
                         modifier = Modifier.fillMaxSize().testTag("quai"),
                     )
                 }
-                GameToast(state.toast, Modifier.align(Alignment.BottomCenter))
             }
             GameActions(state, onEvent)
         }

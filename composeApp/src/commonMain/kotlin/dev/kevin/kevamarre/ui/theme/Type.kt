@@ -8,14 +8,16 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import dev.kevin.kevamarre.resources.Res
-import dev.kevin.kevamarre.resources.baloo_bold
-import dev.kevin.kevamarre.resources.baloo_semibold
+import dev.kevin.kevamarre.resources.alfa_slab_one
 import dev.kevin.kevamarre.resources.nunito_bold
 import dev.kevin.kevamarre.resources.nunito_extrabold
 import dev.kevin.kevamarre.resources.nunito_regular
 import org.jetbrains.compose.resources.Font
 
-/** Typographie embarquée : Baloo 2 (titres ronds et joueurs) et Nunito (texte, chiffres). */
+/**
+ * Typographie embarquée : Alfa Slab One, le lettrage peint des bouées et des plaques du port (titres,
+ * boutons), et Nunito (texte, chiffres).
+ */
 @Immutable
 data class KevTypography(
     val display: TextStyle,
@@ -32,7 +34,7 @@ data class KevTypography(
 
 @Composable
 fun kevTypography(p: Palette): KevTypography {
-    val round = FontFamily(Font(Res.font.baloo_semibold, FontWeight.SemiBold), Font(Res.font.baloo_bold, FontWeight.Bold))
+    val slab = FontFamily(Font(Res.font.alfa_slab_one, FontWeight.Normal))
     val sans =
         FontFamily(
             Font(Res.font.nunito_regular, FontWeight.Normal),
@@ -40,14 +42,14 @@ fun kevTypography(p: Palette): KevTypography {
             Font(Res.font.nunito_extrabold, FontWeight.ExtraBold),
         )
     return KevTypography(
-        display = TextStyle(fontFamily = round, fontWeight = FontWeight.Bold, fontSize = 46.sp, lineHeight = 46.sp, color = p.ink),
-        title = TextStyle(fontFamily = round, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 34.sp, color = p.ink),
-        heading = TextStyle(fontFamily = round, fontWeight = FontWeight.SemiBold, fontSize = 21.sp, lineHeight = 26.sp, color = p.ink),
+        display = TextStyle(fontFamily = slab, fontSize = 34.sp, lineHeight = 38.sp, letterSpacing = 0.5.sp, color = p.ink),
+        title = TextStyle(fontFamily = slab, fontSize = 26.sp, lineHeight = 30.sp, color = p.ink),
+        heading = TextStyle(fontFamily = slab, fontSize = 19.sp, lineHeight = 24.sp, color = p.ink),
         body = TextStyle(fontFamily = sans, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 22.sp, color = p.ink),
         bodySmall = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 19.sp, color = p.inkSoft),
         label = TextStyle(fontFamily = sans, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = p.inkSoft),
-        button = TextStyle(fontFamily = round, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = p.ink),
-        buttonBig = TextStyle(fontFamily = round, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = p.onAction),
+        button = TextStyle(fontFamily = slab, fontSize = 17.sp, letterSpacing = 0.3.sp, color = p.ink),
+        buttonBig = TextStyle(fontFamily = slab, fontSize = 23.sp, letterSpacing = 0.6.sp, color = p.onAction),
         number = TextStyle(fontFamily = sans, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = p.ink),
         caption = TextStyle(fontFamily = sans, fontWeight = FontWeight.Normal, fontSize = 12.sp, color = p.inkFaint),
     )

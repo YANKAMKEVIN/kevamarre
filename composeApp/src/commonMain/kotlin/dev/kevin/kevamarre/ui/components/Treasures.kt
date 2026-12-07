@@ -55,7 +55,7 @@ fun DrawScope.drawFlag(
     val top = h * 0.12f
     val fw = w * 0.68f
     val fh = h * 0.52f
-    drawLine(p.woodDark, Offset(w * 0.16f, h * 0.06f), Offset(w * 0.16f, h * 0.96f), w * 0.05f, StrokeCap.Round)
+    drawLine(p.ropeShade, Offset(w * 0.16f, h * 0.06f), Offset(w * 0.16f, h * 0.96f), w * 0.05f, StrokeCap.Round)
     val cloth =
         Path().apply {
             moveTo(left, top)
@@ -65,7 +65,8 @@ fun DrawScope.drawFlag(
             close()
         }
     if (!owned) {
-        drawPath(cloth, p.inkFaint)
+        // Silhouette de toile sur la planche : le motif reste une surprise.
+        drawPath(cloth, p.rope.copy(alpha = 0.3f))
         return
     }
     val a = RopeColors.of(index)

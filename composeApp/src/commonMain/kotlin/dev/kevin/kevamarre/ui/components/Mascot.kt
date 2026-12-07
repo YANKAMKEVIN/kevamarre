@@ -1,14 +1,12 @@
 package dev.kevin.kevamarre.ui.components
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -30,14 +28,18 @@ fun Crab(
     modifier: Modifier = Modifier,
 ) {
     val p = KevTheme.colors
-    val bob =
-        if (LocalFast.current) {
-            0f
-        } else {
-            val t by rememberInfiniteTransition().animateFloat(0f, 1f, infiniteRepeatable(tween(BOB_MS), RepeatMode.Reverse))
-            t
+    val fast = LocalFast.current
+    val bob = remember { Animatable(0f) }
+    // Quelques sautillements à l'arrivée (et à chaque changement d'humeur), puis Pince se tient tranquille :
+    // l'écran ne se redessine plus pour rien.
+    LaunchedEffect(pose, fast) {
+        if (fast) return@LaunchedEffect
+        repeat(BOBS) {
+            bob.animateTo(1f, tween(BOB_MS))
+            bob.animateTo(0f, tween(BOB_MS))
         }
-    Canvas(modifier.aspectRatio(RATIO)) { drawCrab(pose, p, bob) }
+    }
+    Canvas(modifier.aspectRatio(RATIO)) { drawCrab(pose, p, bob.value) }
 }
 
 /** Dessine Pince dans toute la zone (repère de 100 x 86). */
@@ -118,3 +120,4 @@ private fun DrawScope.crabFace(pen: CrabPen) {
 
 private const val RATIO = 100f / 86f
 private const val BOB_MS = 1300
+private const val BOBS = 3

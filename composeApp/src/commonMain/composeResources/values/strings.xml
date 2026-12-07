@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Largue les amarres</string>
+    <string name="app_name">Méli-Mélo Marin</string>
 
     <!-- Accueil -->
-    <string name="home_title">Largue\nles amarres</string>
+    <string name="home_title">Méli-Mélo\nMarin</string>
     <string name="home_tagline">Démêle les cordages, libère le port</string>
+    <string name="home_verb">Démêler</string>
     <string name="home_play">Niveau %1$d</string>
-    <string name="home_in_progress">Partie en cours</string>
-    <string name="home_done">Tout le port est libéré. Rejoue tes quais !</string>
+    <string name="home_in_progress">Niveau %1$d · partie en cours</string>
+    <string name="home_done">Port libéré, rejoue un quai</string>
     <string name="home_daily">Quai du jour</string>
     <string name="home_daily_done">Fait !</string>
     <string name="home_levels">Les quais</string>
     <string name="home_album">Pavillons</string>
+    <string name="knot_chaise">nœud de chaise</string>
+    <string name="knot_huit">nœud de huit</string>
+    <string name="knot_plat">nœud plat</string>
     <plurals name="home_chest">
         <item quantity="one">Coffre au prochain niveau</item>
         <item quantity="other">Coffre dans %1$d niveaux</item>

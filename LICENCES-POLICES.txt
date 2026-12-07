@@ -1,4 +1,8 @@
-Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+Polices embarquées (composeApp/src/commonMain/composeResources/font), toutes sous licence SIL OFL 1.1 :
+- Alfa Slab One (titres, lettrage de bouée) : Copyright 2016 The Alfa Slab One Project Authors
+  (http://www.jmsole.cl | info@jmsole.cl), with Reserved Font Name "Alfa Slab".
+  Copie de la licence : composeApp/src/commonMain/composeResources/files/licences/OFL-AlfaSlabOne.txt
+- Nunito (texte) : Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

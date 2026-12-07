@@ -31,7 +31,9 @@ import dev.kevin.kevamarre.resources.album_count
 import dev.kevin.kevamarre.resources.album_text
 import dev.kevin.kevamarre.resources.album_title
 import dev.kevin.kevamarre.resources.flag_locked
-import dev.kevin.kevamarre.ui.components.PaperCard
+import dev.kevin.kevamarre.ui.components.KevIcons
+import dev.kevin.kevamarre.ui.components.KnotBoard
+import dev.kevin.kevamarre.ui.components.KnotTag
 import dev.kevin.kevamarre.ui.components.ScreenHeader
 import dev.kevin.kevamarre.ui.components.SeaBackground
 import dev.kevin.kevamarre.ui.components.drawFlag
@@ -66,7 +68,8 @@ fun AlbumScreenContent(
                 stringResource(Res.string.action_back),
                 { onEvent(AlbumEvent.BackClicked) },
             ) {
-                Text(stringResource(Res.string.album_count, state.owned, state.total), style = KevTheme.type.heading)
+                val count = stringResource(Res.string.album_count, state.owned, state.total)
+                KnotTag(count, count, icon = KevIcons.Flag)
             }
             Text(stringResource(Res.string.album_text), style = KevTheme.type.body, textAlign = TextAlign.Center)
             Column(
@@ -91,14 +94,14 @@ private fun FlagCard(
 ) {
     val p = KevTheme.colors
     val name = if (owned) flagName(index) else stringResource(Res.string.flag_locked)
-    PaperCard(modifier.testTag("pavillon-$index").semantics(mergeDescendants = true) { contentDescription = name }) {
+    KnotBoard(modifier.testTag("pavillon-$index").semantics(mergeDescendants = true) { contentDescription = name }) {
         Column(
             Modifier.fillMaxWidth().padding(Spacing.m),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Canvas(Modifier.size(Dimens.flag)) { drawFlag(index, p, owned) }
-            Text(name, style = KevTheme.type.label.copy(color = if (owned) p.ink else p.inkSoft), maxLines = 1)
+            Text(name, style = KevTheme.type.label.copy(color = p.onBoard), maxLines = 1)
         }
     }
 }

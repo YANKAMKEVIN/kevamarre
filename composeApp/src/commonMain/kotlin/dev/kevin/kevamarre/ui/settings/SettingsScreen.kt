@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -39,8 +39,10 @@ import dev.kevin.kevamarre.resources.settings_title
 import dev.kevin.kevamarre.resources.settings_version
 import dev.kevin.kevamarre.ui.components.AppButton
 import dev.kevin.kevamarre.ui.components.ButtonStyle
+import dev.kevin.kevamarre.ui.components.KevSlider
+import dev.kevin.kevamarre.ui.components.KnotBoard
+import dev.kevin.kevamarre.ui.components.KnotTag
 import dev.kevin.kevamarre.ui.components.LocalUiFeedback
-import dev.kevin.kevamarre.ui.components.PaperCard
 import dev.kevin.kevamarre.ui.components.ScreenHeader
 import dev.kevin.kevamarre.ui.components.SeaBackground
 import dev.kevin.kevamarre.ui.theme.Dimens
@@ -63,7 +65,11 @@ fun SettingsScreenContent(
 ) {
     SeaBackground(modifier.testTag("ecran-reglages")) {
         Column(
-            Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Spacing.l, vertical = Spacing.s),
+            Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.l, vertical = Spacing.s),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.l),
         ) {
@@ -72,7 +78,7 @@ fun SettingsScreenContent(
                 stringResource(Res.string.action_back),
                 { onEvent(SettingsEvent.BackClicked) },
             )
-            PaperCard(Modifier.widthIn(max = Dimens.contentMaxWidth)) {
+            KnotBoard(Modifier.widthIn(max = Dimens.contentMaxWidth)) {
                 Column(Modifier.fillMaxWidth().padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     VolumeRow(stringResource(Res.string.settings_music), state.music, "musique") { onEvent(SettingsEvent.MusicChanged(it)) }
                     VolumeRow(stringResource(Res.string.settings_sfx), state.sfx, "effets") { onEvent(SettingsEvent.SfxChanged(it)) }
@@ -90,7 +96,8 @@ fun SettingsScreenContent(
                 Modifier.widthIn(max = Dimens.contentMaxWidth).fillMaxWidth().testTag("effacer"),
                 if (state.isResetArmed) ButtonStyle.DANGER else ButtonStyle.SOFT,
             )
-            Text(stringResource(Res.string.settings_version, state.version), style = KevTheme.type.label.copy(color = KevTheme.colors.ink))
+            val version = stringResource(Res.string.settings_version, state.version)
+            KnotTag(version, version)
         }
     }
 }
@@ -102,15 +109,9 @@ private fun VolumeRow(
     tag: String,
     onChange: (Float) -> Unit,
 ) {
-    val p = KevTheme.colors
     Column {
-        Text(label, style = KevTheme.type.body)
-        Slider(
-            value = value,
-            onValueChange = onChange,
-            colors = SliderDefaults.colors(thumbColor = p.ink, activeTrackColor = p.ink, inactiveTrackColor = p.paperEdge),
-            modifier = Modifier.fillMaxWidth().testTag(tag).semantics { contentDescription = label },
-        )
+        Text(label, style = KevTheme.type.body.copy(color = KevTheme.colors.onBoard))
+        KevSlider(value, onChange, label, Modifier.testTag(tag))
     }
 }
 
@@ -133,17 +134,19 @@ private fun ToggleRow(
             }.testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = KevTheme.type.body, modifier = Modifier.weight(1f))
+        Text(label, style = KevTheme.type.body.copy(color = p.onBoard), modifier = Modifier.weight(1f))
+        // Interrupteur aux couleurs du port : rouge de bouée allumé, corde sur bois éteint.
         Switch(
             checked = checked,
             onCheckedChange = null,
             colors =
                 SwitchDefaults.colors(
-                    checkedThumbColor = p.paper,
-                    checkedTrackColor = p.ink,
-                    uncheckedThumbColor = p.inkSoft,
-                    uncheckedTrackColor = p.paperEdge,
-                    uncheckedBorderColor = p.inkSoft,
+                    checkedThumbColor = p.buoyWhite,
+                    checkedTrackColor = p.buoy,
+                    checkedBorderColor = p.buoyWhite,
+                    uncheckedThumbColor = p.rope,
+                    uncheckedTrackColor = p.boardSeam,
+                    uncheckedBorderColor = p.rope,
                 ),
         )
     }
