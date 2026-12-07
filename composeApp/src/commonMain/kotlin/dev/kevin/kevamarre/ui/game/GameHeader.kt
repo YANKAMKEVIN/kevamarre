@@ -11,12 +11,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.kevin.kevamarre.domain.progress.Progression
 import dev.kevin.kevamarre.presentation.game.GameEvent
 import dev.kevin.kevamarre.presentation.game.GameUiState
@@ -36,9 +41,10 @@ import dev.kevin.kevamarre.ui.board.glyphPath
 import dev.kevin.kevamarre.ui.components.Crab
 import dev.kevin.kevamarre.ui.components.CrabPose
 import dev.kevin.kevamarre.ui.components.KevIcons
-import dev.kevin.kevamarre.ui.components.PaperCard
+import dev.kevin.kevamarre.ui.components.KnotBoard
 import dev.kevin.kevamarre.ui.components.RoundIconButton
 import dev.kevin.kevamarre.ui.components.StarRow
+import dev.kevin.kevamarre.ui.components.drawRope
 import dev.kevin.kevamarre.ui.text.ruleText
 import dev.kevin.kevamarre.ui.theme.Dimens
 import dev.kevin.kevamarre.ui.theme.KevTheme
@@ -46,7 +52,10 @@ import dev.kevin.kevamarre.ui.theme.RopeColors
 import dev.kevin.kevamarre.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
-/** Haut de l'écran de jeu : pause, niveau et gestes joués, bascule jour/nuit en un toucher. */
+/**
+ * Haut de l'écran de jeu : pause, le tableau du quai (une petite planche où sont écrits le niveau et les
+ * gestes), bascule jour/nuit en un toucher.
+ */
 @Composable
 fun GameHeader(
     state: GameUiState,
@@ -60,27 +69,32 @@ fun GameHeader(
             { onEvent(GameEvent.PauseClicked) },
             Modifier.testTag("pause"),
         )
-        PaperCard(Modifier.weight(1f)) {
+        val ink = KevTheme.colors.onBoard
+        KnotBoard(Modifier.weight(1f), screws = false) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.xs),
+                Modifier.fillMaxWidth().padding(horizontal = Spacing.m, vertical = Spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
                     val number = state.levelNumber
                     Text(
                         if (number != null) stringResource(Res.string.game_level, number) else stringResource(Res.string.game_daily),
-                        style = KevTheme.type.heading,
+                        style = KevTheme.type.heading.copy(color = ink, fontSize = HEADER_SIZE),
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.testTag("titre-niveau"),
                     )
                     Text(
                         stringResource(Res.string.game_moves, state.moveCount, state.par),
-                        style = KevTheme.type.label,
+                        style = KevTheme.type.label.copy(color = ink),
                         maxLines = 1,
                         modifier = Modifier.testTag("gestes"),
                     )
                 }
-                StarRow(if (state.par > 0) Progression.stars(state.par, state.moveCount) else 0)
+                StarRow(
+                    if (state.par > 0) Progression.stars(state.par, state.moveCount) else 0,
+                    empty = ink.copy(alpha = EMPTY_STAR),
+                )
             }
         }
         RoundIconButton(
@@ -102,7 +116,20 @@ fun RopeTracker(
     val p = KevTheme.colors
     val description = stringResource(Res.string.game_ropes, state.freedCount, state.ropeCount)
     Row(
-        modifier.fillMaxWidth().testTag("cordages").semantics(mergeDescendants = true) { contentDescription = description },
+        modifier
+            .fillMaxWidth()
+            .testTag("cordages")
+            .semantics(mergeDescendants = true) { contentDescription = description }
+            .drawBehind {
+                // Les jetons sont enfilés sur un cordage tendu d'un bord à l'autre.
+                val y = size.height / 2
+                val rope =
+                    Path().apply {
+                        moveTo(0f, y)
+                        lineTo(size.width, y)
+                    }
+                drawRope(rope, TRACK.toPx(), p)
+            },
         horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -110,7 +137,7 @@ fun RopeTracker(
             val freed = board.isFreed(rope)
             Canvas(Modifier.size(Dimens.token)) {
                 val r = size.minDimension / 2
-                drawCircle(p.paper, r, center)
+                drawCircle(p.rope, r, center)
                 drawCircle(if (freed) p.good else RopeColors.shade(rope), r, center, style = Stroke(r * RIM))
                 if (freed) {
                     val w = Stroke(r * CHECK, cap = StrokeCap.Round)
@@ -132,20 +159,20 @@ fun RopeTracker(
     }
 }
 
-/** Pince rappelle la règle du moment, en une phrase. */
+/** Pince rappelle la règle du moment, en une phrase écrite sur la planche du quai. */
 @Composable
 fun RuleBanner(
     card: RuleCard,
     modifier: Modifier = Modifier,
 ) {
-    PaperCard(modifier.fillMaxWidth().testTag("regle")) {
+    KnotBoard(modifier.fillMaxWidth().testTag("regle"), screws = false) {
         Row(
             Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             Crab(CrabPose.THINK, Modifier.size(Dimens.mascotSmall))
-            Text(ruleText(card), style = KevTheme.type.bodySmall.copy(color = KevTheme.colors.ink), modifier = Modifier.weight(1f))
+            Text(ruleText(card), style = KevTheme.type.bodySmall.copy(color = KevTheme.colors.onBoard), modifier = Modifier.weight(1f))
         }
     }
 }
@@ -189,5 +216,8 @@ fun GameActions(
 }
 
 private const val RIM = 0.16f
+private const val EMPTY_STAR = 0.4f
+private val TRACK = 5.dp
+private val HEADER_SIZE = 17.sp
 private const val CHECK = 0.22f
 private const val GLYPH = 0.5f

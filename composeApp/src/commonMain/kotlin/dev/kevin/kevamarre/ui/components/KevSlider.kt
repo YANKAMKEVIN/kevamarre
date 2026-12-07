@@ -11,7 +11,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -23,8 +22,8 @@ import dev.kevin.kevamarre.ui.theme.Dimens
 import dev.kevin.kevamarre.ui.theme.KevTheme
 
 /**
- * Curseur de volume dessiné dans la direction artistique du jeu : un cordage tendu et une bouée à faire
- * glisser. Toute la hauteur (48 dp) se touche ; le lecteur d'écran peut le régler directement.
+ * Curseur de volume dessiné dans la direction artistique du jeu : un cordage tendu sur la planche et une
+ * bouée couronne à faire glisser. Toute la hauteur (48 dp) se touche ; le lecteur d'écran peut le régler directement.
  */
 @Composable
 fun KevSlider(
@@ -64,11 +63,11 @@ fun KevSlider(
         val right = size.width - r
         val x = left + (right - left) * current
         val rope = ROPE.toPx()
-        drawLine(p.paperEdge, Offset(left, y), Offset(right, y), rope, StrokeCap.Round)
-        drawLine(p.ink, Offset(left, y), Offset(x, y), rope, StrokeCap.Round)
-        drawCircle(p.paper, r, Offset(x, y))
-        drawCircle(p.ink, r - RIM.toPx() / 2, Offset(x, y), style = Stroke(RIM.toPx()))
-        drawCircle(p.ink, r * CORE, Offset(x, y))
+        // Le cordage : sombre et lâche après la bouée, clair et tendu avant.
+        drawLine(p.boardSeam, Offset(left, y), Offset(right, y), rope, StrokeCap.Round)
+        drawLine(p.ropeDark, Offset(left, y), Offset(x, y), rope * EDGE, StrokeCap.Round)
+        drawLine(p.rope, Offset(left, y), Offset(x, y), rope, StrokeCap.Round)
+        drawRingBuoy(Offset(x, y), r, p)
     }
 }
 
@@ -84,5 +83,4 @@ internal fun fraction(
 
 private val BUOY = 28.dp
 private val ROPE = 6.dp
-private val RIM = 3.dp
-private const val CORE = 0.28f
+private const val EDGE = 1.5f

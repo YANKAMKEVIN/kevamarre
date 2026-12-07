@@ -16,6 +16,24 @@ Kotlin + Compose Multiplatform (Android et iOS, une seule base de code).
 - 3 indices au départ, +3 par coffre (tous les 10 niveaux, avec un pavillon pour l'album), +1 par premier
   quai du jour gagné. Annuler est gratuit et illimité.
 
+## Identité « quai et nœuds marins »
+
+L'interface est faite de ce dont parle le jeu (palette : eau du port #1FA3B5, bouée #D7352D, bleu marine
+#1F4FA0, corde et toile #F4E9C9) :
+
+- **Matière** : la planche à nœuds, un panneau de bois verni en lattes vissées de laiton (`KnotBoard`), à la
+  place des cartes arrondies ; ressources et légendes sur des étiquettes de toile à œillet (`KnotTag`).
+- **Lettrage** : Alfa Slab One, peint en blanc sur des flotteurs rouges et blancs (`BuoyLettering`) pour le
+  titre du jeu, les titres d'écran et la victoire ; Nunito pour le texte.
+- **Boutons** : la plaque de bois cordée (`AppButton` : latte tenue par deux surliures, peinte en rouge de
+  bouée pour l'action principale) ; sur l'accueil, chaque entrée du menu est un nœud de la planche avec son
+  étiquette (nœud de chaise, nœud de huit, nœud plat) ; les boutons à icône sont des galettes de cordage.
+- **Verbe** : « Démêler ».
+- **Mouvement** : la bouée-titre tangue au bout de son cordage à l'ouverture puis se pose (`BuoySway`) ;
+  coupé en mode rapide, aucun redessin au repos (vérifié par `IdentityTest`).
+- Captures : `./gradlew :composeApp:desktopTest --tests '*CapturesTest*'` écrit les écrans dans
+  `composeApp/build/captures/` (360 x 800 et 800 x 360 dp).
+
 ## Modules
 
 | Module | Rôle |

@@ -28,7 +28,7 @@ import dev.kevin.kevamarre.ui.theme.KevTheme
 import dev.kevin.kevamarre.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
-/** Fenêtre posée sur un voile sombre ; toucher le voile la ferme. */
+/** Fenêtre : une planche à nœuds posée sur un voile sombre ; toucher le voile la ferme. */
 @Composable
 fun Modal(
     onDismiss: () -> Unit,
@@ -44,7 +44,7 @@ fun Modal(
             .padding(Spacing.xl),
         contentAlignment = Alignment.Center,
     ) {
-        PaperCard(modifier.widthIn(max = Dimens.contentMaxWidth).pointerInput(Unit) { detectTapGestures { } }) {
+        KnotBoard(modifier.widthIn(max = Dimens.contentMaxWidth).pointerInput(Unit) { detectTapGestures { } }) {
             Column(
                 Modifier.fillMaxWidth().padding(Spacing.xl),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -62,8 +62,9 @@ fun ReplaceGameDialog(
     onCancel: () -> Unit,
 ) {
     Modal(onCancel, Modifier.testTag("remplacer")) {
-        Text(stringResource(Res.string.replace_title), style = KevTheme.type.heading, textAlign = TextAlign.Center)
-        Text(stringResource(Res.string.replace_text), style = KevTheme.type.bodySmall, textAlign = TextAlign.Center)
+        val ink = KevTheme.colors.onBoard
+        Text(stringResource(Res.string.replace_title), style = KevTheme.type.heading.copy(color = ink), textAlign = TextAlign.Center)
+        Text(stringResource(Res.string.replace_text), style = KevTheme.type.bodySmall.copy(color = ink), textAlign = TextAlign.Center)
         AppButton(
             stringResource(Res.string.replace_confirm),
             onConfirm,

@@ -1,6 +1,5 @@
 package dev.kevin.kevamarre.ui.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,8 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -41,8 +40,9 @@ import dev.kevin.kevamarre.resources.settings_version
 import dev.kevin.kevamarre.ui.components.AppButton
 import dev.kevin.kevamarre.ui.components.ButtonStyle
 import dev.kevin.kevamarre.ui.components.KevSlider
+import dev.kevin.kevamarre.ui.components.KnotBoard
+import dev.kevin.kevamarre.ui.components.KnotTag
 import dev.kevin.kevamarre.ui.components.LocalUiFeedback
-import dev.kevin.kevamarre.ui.components.PaperCard
 import dev.kevin.kevamarre.ui.components.ScreenHeader
 import dev.kevin.kevamarre.ui.components.SeaBackground
 import dev.kevin.kevamarre.ui.theme.Dimens
@@ -65,7 +65,11 @@ fun SettingsScreenContent(
 ) {
     SeaBackground(modifier.testTag("ecran-reglages")) {
         Column(
-            Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Spacing.l, vertical = Spacing.s),
+            Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.l, vertical = Spacing.s),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.l),
         ) {
@@ -74,7 +78,7 @@ fun SettingsScreenContent(
                 stringResource(Res.string.action_back),
                 { onEvent(SettingsEvent.BackClicked) },
             )
-            PaperCard(Modifier.widthIn(max = Dimens.contentMaxWidth)) {
+            KnotBoard(Modifier.widthIn(max = Dimens.contentMaxWidth)) {
                 Column(Modifier.fillMaxWidth().padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     VolumeRow(stringResource(Res.string.settings_music), state.music, "musique") { onEvent(SettingsEvent.MusicChanged(it)) }
                     VolumeRow(stringResource(Res.string.settings_sfx), state.sfx, "effets") { onEvent(SettingsEvent.SfxChanged(it)) }
@@ -92,15 +96,8 @@ fun SettingsScreenContent(
                 Modifier.widthIn(max = Dimens.contentMaxWidth).fillMaxWidth().testTag("effacer"),
                 if (state.isResetArmed) ButtonStyle.DANGER else ButtonStyle.SOFT,
             )
-            Text(
-                stringResource(Res.string.settings_version, state.version),
-                style = KevTheme.type.label.copy(color = KevTheme.colors.ink),
-                modifier =
-                    Modifier
-                        .clip(CircleShape)
-                        .background(KevTheme.colors.paper.copy(alpha = VERSION_ALPHA))
-                        .padding(horizontal = Spacing.m, vertical = Spacing.xs),
-            )
+            val version = stringResource(Res.string.settings_version, state.version)
+            KnotTag(version, version)
         }
     }
 }
@@ -113,7 +110,7 @@ private fun VolumeRow(
     onChange: (Float) -> Unit,
 ) {
     Column {
-        Text(label, style = KevTheme.type.body)
+        Text(label, style = KevTheme.type.body.copy(color = KevTheme.colors.onBoard))
         KevSlider(value, onChange, label, Modifier.testTag(tag))
     }
 }
@@ -137,20 +134,20 @@ private fun ToggleRow(
             }.testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = KevTheme.type.body, modifier = Modifier.weight(1f))
+        Text(label, style = KevTheme.type.body.copy(color = p.onBoard), modifier = Modifier.weight(1f))
+        // Interrupteur aux couleurs du port : rouge de bouée allumé, corde sur bois éteint.
         Switch(
             checked = checked,
             onCheckedChange = null,
             colors =
                 SwitchDefaults.colors(
-                    checkedThumbColor = p.paper,
-                    checkedTrackColor = p.ink,
-                    uncheckedThumbColor = p.inkSoft,
-                    uncheckedTrackColor = p.paperEdge,
-                    uncheckedBorderColor = p.inkSoft,
+                    checkedThumbColor = p.buoyWhite,
+                    checkedTrackColor = p.buoy,
+                    checkedBorderColor = p.buoyWhite,
+                    uncheckedThumbColor = p.rope,
+                    uncheckedTrackColor = p.boardSeam,
+                    uncheckedBorderColor = p.rope,
                 ),
         )
     }
 }
-
-private const val VERSION_ALPHA = 0.85f

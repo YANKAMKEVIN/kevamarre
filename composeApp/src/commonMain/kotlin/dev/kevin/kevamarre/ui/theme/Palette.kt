@@ -4,8 +4,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Palette de la direction artistique : un port à l'aube (jour) ou sous la lune (nuit).
- * Une seule couleur d'action, le corail, réservée au bouton principal de chaque écran.
+ * Palette de la direction artistique « quai et nœuds marins » : l'eau du port (#1FA3B5), le rouge des
+ * bouées (#D7352D), le bleu marine (#1F4FA0), la corde et la toile (#F4E9C9), le bois de la planche à nœuds.
+ * Le rouge de bouée est réservé à l'action principale de chaque écran.
  */
 @Immutable
 data class Palette(
@@ -36,6 +37,28 @@ data class Palette(
     val good: Color,
     val scrim: Color,
     val glow: Color,
+    /** Bouée : rouge et blanc peints. */
+    val buoy: Color,
+    val buoyDeep: Color,
+    val buoyWhite: Color,
+    /** Bleu marine des étiquettes. */
+    val navy: Color,
+    /** Corde et toile, avec leurs ombres (torons, contour). */
+    val rope: Color,
+    val ropeShade: Color,
+    val ropeDark: Color,
+    /** Planche à nœuds : bois sombre verni, joints, grain, et le texte qui s'y lit (couleur de corde). */
+    val board: Color,
+    val boardDeep: Color,
+    val boardSeam: Color,
+    val boardGrain: Color,
+    val onBoard: Color,
+    /** Plaque de pin clair (boutons secondaires) et son lettrage pyrogravé. */
+    val pine: Color,
+    val pineDeep: Color,
+    val burnt: Color,
+    /** Laiton des vis et des œillets. */
+    val brass: Color,
 )
 
 val DayPalette =
@@ -44,16 +67,16 @@ val DayPalette =
         skyTop = Color(0xFFFFC98F),
         skyBottom = Color(0xFFFFEFD2),
         sun = Color(0xFFFFF6DC),
-        seaTop = Color(0xFF45CFC4),
-        seaBottom = Color(0xFF1787A0),
+        seaTop = Color(0xFF1FA3B5),
+        seaBottom = Color(0xFF137888),
         seaLine = Color(0x55FFFFFF),
         paper = Color(0xFFFFF8EA),
         paperEdge = Color(0xFFE6D3AE),
-        ink = Color(0xFF17324A),
-        inkSoft = Color(0xFF526B80),
-        inkFaint = Color(0x6617324A),
-        action = Color(0xFFFF6B4A),
-        actionDeep = Color(0xFFCF3F25),
+        ink = Color(0xFF132C47),
+        inkSoft = Color(0xFF4A5F74),
+        inkFaint = Color(0x66132C47),
+        action = Color(0xFFD7352D),
+        actionDeep = Color(0xFF9E2019),
         onAction = Color(0xFFFFFFFF),
         wood = Color(0xFFB98350),
         woodDark = Color(0xFF7A5130),
@@ -67,6 +90,22 @@ val DayPalette =
         good = Color(0xFF2BAE78),
         scrim = Color(0xB30B2233),
         glow = Color(0xFFFFFFFF),
+        buoy = Color(0xFFD7352D),
+        buoyDeep = Color(0xFF9E2019),
+        buoyWhite = Color(0xFFFFFFFF),
+        navy = Color(0xFF1F4FA0),
+        rope = Color(0xFFF4E9C9),
+        ropeShade = Color(0xFFD2BF92),
+        ropeDark = Color(0xFF8C7447),
+        board = Color(0xFF8A5529),
+        boardDeep = Color(0xFF6B3F1C),
+        boardSeam = Color(0xFF45260F),
+        boardGrain = Color(0x33F4E9C9),
+        onBoard = Color(0xFFF4E9C9),
+        pine = Color(0xFFE7C590),
+        pineDeep = Color(0xFFB98A52),
+        burnt = Color(0xFF2E1A0B),
+        brass = Color(0xFFD6B04F),
     )
 
 val NightPalette =
@@ -83,8 +122,8 @@ val NightPalette =
         ink = Color(0xFFF6EDD9),
         inkSoft = Color(0xFFA9BED1),
         inkFaint = Color(0x66F6EDD9),
-        action = Color(0xFFFF7A59),
-        actionDeep = Color(0xFFC9442A),
+        action = Color(0xFFD7352D),
+        actionDeep = Color(0xFF8E1D16),
         onAction = Color(0xFFFFFFFF),
         wood = Color(0xFF85603E),
         woodDark = Color(0xFF4A3320),
@@ -98,6 +137,22 @@ val NightPalette =
         good = Color(0xFF4FD39B),
         scrim = Color(0xCC030B16),
         glow = Color(0xFFBFE6FF),
+        buoy = Color(0xFFD7352D),
+        buoyDeep = Color(0xFF8E1D16),
+        buoyWhite = Color(0xFFFFFFFF),
+        navy = Color(0xFF1F4FA0),
+        rope = Color(0xFFE6DAB6),
+        ropeShade = Color(0xFFBFAB7E),
+        ropeDark = Color(0xFF6E5A35),
+        board = Color(0xFF6A4020),
+        boardDeep = Color(0xFF4C2C14),
+        boardSeam = Color(0xFF2A1708),
+        boardGrain = Color(0x26E6DAB6),
+        onBoard = Color(0xFFF1E6C6),
+        pine = Color(0xFFCFAE7C),
+        pineDeep = Color(0xFF9C7446),
+        burnt = Color(0xFF26160A),
+        brass = Color(0xFFC29B45),
     )
 
 /** Couleurs des cordages (toujours doublées d'un motif et d'une forme : jamais la couleur seule). */

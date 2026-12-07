@@ -34,8 +34,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import dev.kevin.kevamarre.presentation.game.GameEvent
 import dev.kevin.kevamarre.presentation.game.GameViewModel
 import dev.kevin.kevamarre.presentation.game.WinUiState
@@ -55,11 +56,12 @@ import dev.kevin.kevamarre.resources.win_replay
 import dev.kevin.kevamarre.resources.win_stars
 import dev.kevin.kevamarre.resources.win_streak
 import dev.kevin.kevamarre.ui.components.AppButton
+import dev.kevin.kevamarre.ui.components.BuoyLettering
 import dev.kevin.kevamarre.ui.components.ButtonStyle
 import dev.kevin.kevamarre.ui.components.Crab
 import dev.kevin.kevamarre.ui.components.CrabPose
 import dev.kevin.kevamarre.ui.components.KevIcons
-import dev.kevin.kevamarre.ui.components.PaperCard
+import dev.kevin.kevamarre.ui.components.KnotBoard
 import dev.kevin.kevamarre.ui.components.drawChest
 import dev.kevin.kevamarre.ui.text.winTitle
 import dev.kevin.kevamarre.ui.theme.Dimens
@@ -101,11 +103,10 @@ fun WinOverlay(
             verticalArrangement = Arrangement.spacedBy(Spacing.m, Alignment.CenterVertically),
         ) {
             Crab(CrabPose.HAPPY, Modifier.size(Dimens.mascot).reveal(step >= 0, fast))
-            Text(
+            BuoyLettering(
                 winTitle(win.titleIndex),
-                style = KevTheme.type.title.copy(color = KevTheme.colors.gold),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.reveal(step >= 0, fast).testTag("victoire-titre"),
+                KevTheme.type.title.copy(fontSize = WIN_TITLE),
+                Modifier.reveal(step >= 0, fast).testTag("victoire-titre").semantics { heading() },
             )
             WinStars(win.summary.stars, step, fast)
             WinStats(win, Modifier.reveal(step >= STATS_STEP, fast))
@@ -228,14 +229,14 @@ private fun WinReward(
             s.toNextChest > 0 -> pluralStringResource(Res.plurals.home_chest, s.toNextChest, s.toNextChest)
             else -> stringResource(Res.string.home_chest_done)
         }
-    PaperCard(modifier.widthIn(max = Dimens.contentMaxWidth).testTag("victoire-coffre")) {
+    KnotBoard(modifier.widthIn(max = Dimens.contentMaxWidth).testTag("victoire-coffre")) {
         Row(
             Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             Canvas(Modifier.size(Dimens.iconButton)) { drawChest(p, open = chest != null) }
-            Text(text, style = KevTheme.type.body)
+            Text(text, style = KevTheme.type.body.copy(color = p.onBoard))
         }
     }
 }
@@ -246,3 +247,4 @@ private const val REWARD_STEP = 5
 private const val LAST_STEP = 5
 private const val REVEAL_FROM = 0.6f
 private const val MIDDLE_STAR = 1.25f
+private val WIN_TITLE = 21.sp

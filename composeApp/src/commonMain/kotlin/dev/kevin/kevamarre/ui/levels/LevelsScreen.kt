@@ -2,8 +2,6 @@ package dev.kevin.kevamarre.ui.levels
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +16,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -28,7 +25,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -48,18 +49,19 @@ import dev.kevin.kevamarre.resources.levels_locked
 import dev.kevin.kevamarre.resources.levels_title
 import dev.kevin.kevamarre.resources.stat_stars
 import dev.kevin.kevamarre.ui.components.KevIcons
+import dev.kevin.kevamarre.ui.components.KnotBoard
+import dev.kevin.kevamarre.ui.components.KnotTag
 import dev.kevin.kevamarre.ui.components.LocalFast
 import dev.kevin.kevamarre.ui.components.LocalUiFeedback
-import dev.kevin.kevamarre.ui.components.PaperCard
 import dev.kevin.kevamarre.ui.components.ReplaceGameDialog
 import dev.kevin.kevamarre.ui.components.ScreenHeader
 import dev.kevin.kevamarre.ui.components.SeaBackground
 import dev.kevin.kevamarre.ui.components.StarRow
-import dev.kevin.kevamarre.ui.components.StatChip
 import dev.kevin.kevamarre.ui.game.Banner
 import dev.kevin.kevamarre.ui.text.worldName
 import dev.kevin.kevamarre.ui.theme.Dimens
 import dev.kevin.kevamarre.ui.theme.KevTheme
+import dev.kevin.kevamarre.ui.theme.Palette
 import dev.kevin.kevamarre.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -88,10 +90,10 @@ fun LevelsScreenContent(
                 stringResource(Res.string.action_back),
                 { onEvent(LevelsEvent.BackClicked) },
             ) {
-                StatChip(
-                    KevIcons.Star,
+                KnotTag(
                     "${state.stars}",
                     stringResource(Res.string.stat_stars, state.stars, state.maxStars),
+                    icon = KevIcons.Star,
                     tint = KevTheme.colors.goldDeep,
                 )
             }
@@ -120,11 +122,12 @@ private fun WorldCard(
     state: LevelsUiState,
     onEvent: (LevelsEvent) -> Unit,
 ) {
-    PaperCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+    val ink = KevTheme.colors.onBoard
+    KnotBoard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(worldName(world.world), style = KevTheme.type.heading, modifier = Modifier.weight(1f))
-                Text("${world.stars} / ${world.maxStars}", style = KevTheme.type.label)
+                Text(worldName(world.world), style = KevTheme.type.heading.copy(color = ink), modifier = Modifier.weight(1f))
+                Text("${world.stars} / ${world.maxStars}", style = KevTheme.type.label.copy(color = ink))
             }
             world.tiles.chunked(PER_ROW).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -142,7 +145,11 @@ private fun WorldCard(
     }
 }
 
-/** Une tuile de niveau. Verrouillée, elle répond quand même : elle tremble et un bandeau explique pourquoi. */
+/**
+ * Une tuile de niveau : une étiquette de toile pendue à la planche (la prochaine est peinte en rouge de bouée),
+ * ou une case de bois vide quand le niveau est verrouillé. Verrouillée, elle répond quand même : elle tremble
+ * et un bandeau explique pourquoi.
+ */
 @Composable
 private fun LevelTileView(
     tile: LevelTile,
@@ -159,20 +166,18 @@ private fun LevelTileView(
         repeat(SHAKES) { i -> shake.animateTo(if (i % 2 == 0) SHAKE_PX else -SHAKE_PX, tween(SHAKE_MS)) }
         shake.animateTo(0f, tween(SHAKE_MS))
     }
-    val shape = RoundedCornerShape(Spacing.l)
     val description =
         if (tile.isUnlocked) {
             stringResource(Res.string.level_description, tile.number, tile.stars)
         } else {
             stringResource(Res.string.level_locked_description, tile.number)
         }
+    val next = tile.isUnlocked && tile.isNext
     Box(
         modifier
             .aspectRatio(1f)
             .graphicsLayer { translationX = shake.value * density }
-            .clip(shape)
-            .background(if (tile.isUnlocked) p.skyBottom.copy(alpha = if (p.night) 0.35f else 1f) else p.paperEdge.copy(alpha = 0.5f))
-            .border(Dimens.border, if (tile.isNext) p.action else p.paperEdge, shape)
+            .drawBehind { drawLevelTag(p, tile.isUnlocked, next) }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
                 feedback()
                 onClick()
@@ -181,17 +186,46 @@ private fun LevelTileView(
         contentAlignment = Alignment.Center,
     ) {
         if (tile.isUnlocked) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("${tile.number}", style = KevTheme.type.heading)
-                StarRow(tile.stars, size = Spacing.m)
+            Column(Modifier.padding(top = Spacing.s), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("${tile.number}", style = KevTheme.type.heading.copy(color = if (next) p.buoyWhite else p.navy))
+                StarRow(tile.stars, size = Spacing.m, empty = if (next) p.buoyWhite.copy(alpha = EMPTY_ALPHA) else p.inkFaint)
             }
         } else {
-            Icon(KevIcons.Lock, contentDescription = null, tint = p.inkFaint, modifier = Modifier.size(Dimens.icon))
+            Icon(KevIcons.Lock, contentDescription = null, tint = p.onBoard.copy(alpha = LOCK_ALPHA), modifier = Modifier.size(Dimens.icon))
         }
     }
+}
+
+/** L'étiquette d'un niveau, dans toute la zone : carton, œillet de laiton en haut ; ou case de bois creusée. */
+private fun DrawScope.drawLevelTag(
+    p: Palette,
+    unlocked: Boolean,
+    next: Boolean,
+) {
+    val corner = CornerRadius(size.minDimension * TAG_CORNER)
+    val edge = size.minDimension * TAG_EDGE
+    if (!unlocked) {
+        drawRoundRect(p.boardSeam, cornerRadius = corner)
+        drawRoundRect(p.boardDeep, Offset(edge, edge * 2), Size(size.width - 2 * edge, size.height - 3 * edge), corner)
+        return
+    }
+    val face = if (next) p.buoy else p.rope
+    drawRoundRect(if (next) p.buoyDeep else p.ropeDark, cornerRadius = corner)
+    drawRoundRect(face, Offset(edge, edge), Size(size.width - 2 * edge, size.height - 2 * edge), corner)
+    val eyelet = Offset(size.width / 2, size.height * EYELET_Y)
+    val r = size.minDimension * EYELET_R
+    drawCircle(p.brass, r * EYELET_RIM, eyelet)
+    drawCircle(p.boardSeam, r, eyelet)
 }
 
 private const val PER_ROW = 5
 private const val SHAKES = 4
 private const val SHAKE_PX = 5f
 private const val SHAKE_MS = 45
+private const val TAG_CORNER = 0.12f
+private const val TAG_EDGE = 0.035f
+private const val EYELET_Y = 0.13f
+private const val EYELET_R = 0.045f
+private const val EYELET_RIM = 1.8f
+private const val EMPTY_ALPHA = 0.45f
+private const val LOCK_ALPHA = 0.6f
