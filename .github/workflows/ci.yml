@@ -43,6 +43,7 @@ jobs:
           path: |
             **/build/reports/
             **/build/test-results/
+            composeApp/build/captures/
           retention-days: 7
 
   apk:
