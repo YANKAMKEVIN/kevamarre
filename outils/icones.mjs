@@ -1,5 +1,7 @@
-// Rend les PNG des icônes à partir des SVG de outils/icones/ : node outils/icones.mjs
-// (Playwright + Chromium requis ; à relancer seulement si les SVG changent.)
+// Rend les PNG des icônes : node outils/icones.mjs
+// L'icône (lanceur Android, iOS) est le logo peint choisi pour la vitrine (outils/icone-vitrine.webp) ;
+// fond adaptatif et écrans de démarrage restent dessinés en SVG dans outils/icones/.
+// (Playwright + Chromium requis ; à relancer seulement si une source change.)
 import { createRequire } from 'node:module';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -13,8 +15,10 @@ const res = join(here, '..', 'androidApp', 'src', 'main', 'res');
 const ios = join(here, '..', 'iosApp', 'iosApp', 'Assets.xcassets');
 const browser = await chromium.launch();
 
+const LOGO = `<img src="data:image/webp;base64,${readFileSync(join(here, 'icone-vitrine.webp')).toString('base64')}" width="1024" height="1024">`;
+
 async function render(svgName, out, size, { radius = 0, transparent = true } = {}) {
-  const svg = readFileSync(join(src, svgName), 'utf8');
+  const svg = svgName === LOGO ? LOGO : readFileSync(join(src, svgName), 'utf8');
   const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
   const clip = radius ? `border-radius:${radius}%;overflow:hidden;` : '';
   await page.setContent(
@@ -29,20 +33,17 @@ async function render(svgName, out, size, { radius = 0, transparent = true } = {
 
 const densities = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 for (const [name, k] of Object.entries(densities)) {
-  await render('icone-pince.svg', join(res, `mipmap-${name}`, 'ic_launcher.png'), 48 * k, { radius: 22 });
-  await render('icone-pince.svg', join(res, `mipmap-${name}`, 'ic_launcher_round.png'), 48 * k, { radius: 50 });
+  await render(LOGO, join(res, `mipmap-${name}`, 'ic_launcher.png'), 48 * k, { radius: 22 });
+  await render(LOGO, join(res, `mipmap-${name}`, 'ic_launcher_round.png'), 48 * k, { radius: 50 });
   await render('fond.svg', join(res, `mipmap-${name}`, 'ic_launcher_background.png'), 108 * k, { transparent: false });
-  await render('premier-plan-pince.svg', join(res, `mipmap-${name}`, 'ic_launcher_foreground.png'), 108 * k);
+  await render(LOGO, join(res, `mipmap-${name}`, 'ic_launcher_foreground.png'), 108 * k, { transparent: false });
 }
 for (const name of ['xhdpi', 'xxhdpi', 'xxxhdpi']) {
   await render('demarrage.svg', join(res, `drawable-${name}`, 'splash_icon.png'), 288 * densities[name]);
 }
-await render('icone-pince.svg', join(ios, 'AppIcon.appiconset', 'AppIcon-512@2x.png'), 1024, { transparent: false });
+await render(LOGO, join(ios, 'AppIcon.appiconset', 'AppIcon-512@2x.png'), 1024, { transparent: false });
 for (const file of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) {
   await render('demarrage-ios.svg', join(ios, 'Splash.imageset', file), 2732, { transparent: false });
 }
-// Aperçus des deux propositions (pour choisir).
-await render('icone-pince.svg', join(src, 'apercu-pince.png'), 512, { radius: 22 });
-await render('icone-noeud.svg', join(src, 'apercu-noeud.png'), 512, { radius: 22 });
 await browser.close();
 console.log('Icônes rendues.');
