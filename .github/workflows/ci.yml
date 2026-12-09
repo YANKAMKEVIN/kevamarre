@@ -1,6 +1,6 @@
 name: CI
 
-# Méli-Mélo Marin (Kotlin Multiplatform + Compose Multiplatform) :
+# Nœud marin (Kotlin Multiplatform + Compose Multiplatform) :
 # qualité et tests (JVM, bureau), APK Android signé testé sur émulateur, appli iOS sur simulateur.
 # À chaque fusion dans main, l'APK est publié dans les Releases du dépôt.
 
@@ -195,9 +195,9 @@ jobs:
           V: ${{ needs.apk.outputs.version }}
         run: |
           TAG="v$V"
-          NOTES="Méli-Mélo Marin $V pour Android. Sur le téléphone : ouvrir ce lien, télécharger kevamarre.apk, puis l'ouvrir et autoriser l'installation."
+          NOTES="Nœud marin $V pour Android. Sur le téléphone : ouvrir ce lien, télécharger kevamarre.apk, puis l'ouvrir et autoriser l'installation."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" kevamarre.apk --clobber
           else
-            gh release create "$TAG" kevamarre.apk --target "$GITHUB_SHA" --title "Méli-Mélo Marin $V (Android)" --notes "$NOTES"
+            gh release create "$TAG" kevamarre.apk --target "$GITHUB_SHA" --title "Nœud marin $V (Android)" --notes "$NOTES"
           fi

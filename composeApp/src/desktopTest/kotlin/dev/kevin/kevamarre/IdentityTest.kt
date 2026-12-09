@@ -54,7 +54,7 @@ class IdentityTest {
         phoneTest {
             waitTag("ecran-accueil")
             onNodeWithTag("jouer").assert(hasText("Démêler")).assert(hasText("Niveau 2")).assert(isButton)
-            onNodeWithTag("titre").assert(hasContentDescription("Méli-Mélo Marin"))
+            onNodeWithTag("titre").assert(hasContentDescription("Nœud marin"))
             onNodeWithTag("titre").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         }
     }
