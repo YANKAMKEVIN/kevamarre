@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Méli-Mélo Marin</string>
+    <string name="app_name">Nœud marin</string>
 
     <!-- Accueil -->
-    <string name="home_title">Méli-Mélo\nMarin</string>
+    <string name="home_title">Nœud\nmarin</string>
     <string name="home_tagline">Démêle les cordages, libère le port</string>
     <string name="home_verb">Démêler</string>
     <string name="home_play">Niveau %1$d</string>
